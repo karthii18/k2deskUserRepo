@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/user")
@@ -49,5 +50,56 @@ public class UserController {
             @RequestParam(required = false) UserRole role
     ){
         return userService.getAllUser(role);
+    }
+
+    @Operation(summary = "Get A User By Id",description = "Get a user Details by The Id Of the User")
+    @ApiResponses(value =
+            {
+                    @ApiResponse(responseCode = "200",description = "Success",useReturnTypeSchema = true),
+                    @ApiResponse(responseCode = "400", description = "Invalid input"),
+
+            }
+    )
+    @GetMapping("/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public UserDto getUserById(
+            @PathVariable(required = false) UUID userId
+    ){
+        return userService.getUserById(userId);
+    }
+
+
+    @Operation(summary = "Delete A User By Id",description = "Delete a user Details by The Id Of the User")
+    @ApiResponses(value =
+            {
+                    @ApiResponse(responseCode = "200",description = "Success",useReturnTypeSchema = true),
+                    @ApiResponse(responseCode = "400", description = "Invalid input"),
+
+            }
+    )
+    @DeleteMapping("/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public String deleteUser(
+            @PathVariable(required = false) UUID userId
+    ){
+         userService.deleteById(userId);
+         return "Deleted Successfully";
+    }
+
+    @Operation(summary = "Update User",description = "Update a user Details")
+    @ApiResponses(value =
+            {
+                    @ApiResponse(responseCode = "200",description = "Success",useReturnTypeSchema = true),
+                    @ApiResponse(responseCode = "400", description = "Invalid input"),
+
+            }
+    )
+    @PutMapping("/update")
+    @ResponseStatus(HttpStatus.OK)
+    public UserDto update(
+            @RequestBody(required = false) UserDto requestBody
+    ){
+
+        return userService.updateUser(requestBody);
     }
 }

@@ -39,10 +39,21 @@ public class UserServicePersistence {
     public UserEntity getUserByUserId(UUID userId) {
 
         return userRepository.findById(userId)
-                .orElseThrow(()->new RecordNotFoundException(USER_NOT_EXISTS));
+                .orElseThrow(()->new RecordNotFoundException(
+                        String.format(USER_NOT_EXISTS,userId)));
 
     }
+    public UserEntity update(UserEntity userEntity) {
 
+
+        return userRepository.save(userEntity);
+
+    }
+    public void deleteUser(UUID userId) {
+
+       userRepository.deleteById(userId);
+
+    }
 
     public List<UserEntity> getAllUsers(Specification<UserEntity> userSpec) {
         return userRepository.findAll(userSpec);
