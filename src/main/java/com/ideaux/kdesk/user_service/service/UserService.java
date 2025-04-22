@@ -82,4 +82,18 @@ public class UserService {
 
       return  modelMapper.map(userPersistence.update(userEntity), UserDto.class);
     }
+    @Transactional
+    public UserDto blockAUser(UUID userId) {
+        UserEntity userEntity = userPersistence.getUserByUserId(userId);
+        UserCredentialDto response=loginServiceClient.blockUser(userEntity.getUserId());
+        userEntity.setActive(false);
+        return  modelMapper.map(userPersistence.update(userEntity), UserDto.class);
+    }
+    @Transactional
+    public UserDto unblockAUser(UUID userId) {
+        UserEntity userEntity = userPersistence.getUserByUserId(userId);
+        UserCredentialDto response=loginServiceClient.activateUser(userEntity.getUserId());
+        userEntity.setActive(false);
+        return  modelMapper.map(userPersistence.update(userEntity), UserDto.class);
+    }
 }

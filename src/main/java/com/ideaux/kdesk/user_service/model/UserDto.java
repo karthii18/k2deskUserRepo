@@ -33,4 +33,6 @@ public class UserDto{
     String pinCode;
     @NotNull(message = "User role cannot be null")
     UserRole role;
+
+    private boolean isActive=true;
 }

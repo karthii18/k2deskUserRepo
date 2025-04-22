@@ -102,4 +102,20 @@ public class UserController {
 
         return userService.updateUser(requestBody);
     }
+    @Operation(summary = "block a  User",description = "block a  User")
+    @ApiResponses(value =
+            {
+                    @ApiResponse(responseCode = "200",description = "Success",useReturnTypeSchema = true),
+                    @ApiResponse(responseCode = "400", description = "Invalid input"),
+
+            }
+    )
+    @PutMapping("/block/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public UserDto blockUser(
+            @RequestBody(required = false) UserDto requestBody
+    ){
+
+        return userService.updateUser(requestBody);
+    }
 }

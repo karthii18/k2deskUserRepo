@@ -4,6 +4,8 @@ import com.ideaux.kdesk.user_service.customData.UserRole;
 import com.netflix.discovery.converters.Auto;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.UUID;
 
@@ -14,9 +16,10 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserEntity {
+public class UserEntity extends AuditEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(unique = true, nullable = false)
     private UUID userId;
 
@@ -30,4 +33,5 @@ public class UserEntity {
     @Enumerated(EnumType.STRING)
     @Column( name="role" ,nullable = false)
     private UserRole role;
+    private boolean isActive=true;
 }
