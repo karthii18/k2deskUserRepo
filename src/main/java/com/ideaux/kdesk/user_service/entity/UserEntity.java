@@ -30,8 +30,10 @@ public class UserEntity extends AuditEntity{
     private String address;
     private String state;
     private String pinCode;
+    private UUID profileImage;
     @Enumerated(EnumType.STRING)
     @Column( name="role" ,nullable = false)
     private UserRole role;
+    @Column()
     private boolean isActive=true;
 }

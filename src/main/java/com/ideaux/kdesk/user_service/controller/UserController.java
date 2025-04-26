@@ -1,16 +1,25 @@
 package com.ideaux.kdesk.user_service.controller;
 
 import com.ideaux.kdesk.user_service.customData.UserRole;
+import com.ideaux.kdesk.user_service.entity.ProfileImageEntity;
 import com.ideaux.kdesk.user_service.model.UserDto;
+import com.ideaux.kdesk.user_service.repository.ProfileImageRepository;
 import com.ideaux.kdesk.user_service.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -113,9 +122,69 @@ public class UserController {
     @PutMapping("/block/{userId}")
     @ResponseStatus(HttpStatus.OK)
     public UserDto blockUser(
-            @RequestBody(required = false) UserDto requestBody
+            @PathVariable(required = false) UUID userId
     ){
 
-        return userService.updateUser(requestBody);
+        return userService.blockAUser(userId);
+    }
+    @Operation(summary = "upload a profile Image",description = "upload a profile Image")
+    @ApiResponses(value =
+            {
+                    @ApiResponse(responseCode = "200",description = "Success",useReturnTypeSchema = true),
+                    @ApiResponse(responseCode = "400", description = "Invalid input"),
+
+            }
+    )
+    @PutMapping("/unblock/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public UserDto unblockUser(
+            @PathVariable(required = false) UUID userId
+    ){
+
+        return userService.unblockAUser(userId);
+    }
+
+    @Operation(summary = "upload a profile Image",description = "upload a profile Image")
+    @ApiResponses(value =
+            {
+                    @ApiResponse(responseCode = "200",description = "Success",useReturnTypeSchema = true),
+                    @ApiResponse(responseCode = "400", description = "Invalid input"),
+
+            }
+    )
+    @PutMapping(path = "/profileImage/{userId}",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public UserDto uploadProfileImage(
+            @PathVariable(required = false) UUID userId,
+            @Parameter(
+                    description = "Image file to be uploaded (JPG, PNG, etc.)",
+                    required = true,
+                    content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE)
+            )
+            @RequestPart("image") MultipartFile image
+    ) throws IOException {
+
+        return userService.updateProfileImage(userId,image);
+    }
+
+    @Operation(summary = "get a profile Image",description = "get a profile Image")
+    @ApiResponses(value =
+            {
+                    @ApiResponse(responseCode = "200",description = "Success",useReturnTypeSchema = true),
+                    @ApiResponse(responseCode = "400", description = "Invalid input"),
+
+            }
+    )
+    @GetMapping(path = "/profileImage/{imageId}",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<byte[]> getProfileImage(
+            @PathVariable(required = false) UUID imageId
+    ) throws IOException {
+
+            ProfileImageEntity image=userService.getProfileImage(imageId);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.parseMediaType(image.getImageType()));
+            return new ResponseEntity<>(image.getImageData(), headers, HttpStatus.OK);
+
     }
 }
