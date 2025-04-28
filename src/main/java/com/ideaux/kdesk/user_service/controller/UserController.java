@@ -3,14 +3,17 @@ package com.ideaux.kdesk.user_service.controller;
 import com.ideaux.kdesk.user_service.customData.UserRole;
 import com.ideaux.kdesk.user_service.entity.ProfileImageEntity;
 import com.ideaux.kdesk.user_service.model.UserDto;
+import com.ideaux.kdesk.user_service.model.UserStatisticsDTO;
 import com.ideaux.kdesk.user_service.repository.ProfileImageRepository;
 import com.ideaux.kdesk.user_service.service.UserService;
+import com.ideaux.kdesk.user_service.service.UserStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -25,9 +28,11 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/user")
+@RequiredArgsConstructor
 public class UserController {
-    @Autowired
-    private UserService userService;
+
+    private final UserService userService;
+    private final UserStatisticsService userStatisticsService;
 
     @Operation(summary = "Register User",description = "Register a new User")
     @ApiResponses(value =
@@ -186,5 +191,18 @@ public class UserController {
             headers.setContentType(MediaType.parseMediaType(image.getImageType()));
             return new ResponseEntity<>(image.getImageData(), headers, HttpStatus.OK);
 
+    }
+
+    @Operation(summary = "get role wise count for Dashboard",description = "get role wise count for Dashboard")
+    @ApiResponses(value =
+            {
+                    @ApiResponse(responseCode = "200",description = "Success",useReturnTypeSchema = true),
+                    @ApiResponse(responseCode = "400", description = "Invalid input"),
+
+            }
+    )
+    @GetMapping("/statistics")
+    public ResponseEntity<UserStatisticsDTO> getUserStatistics() {
+        return ResponseEntity.ok(userStatisticsService.getUserStatistics());
     }
 }
